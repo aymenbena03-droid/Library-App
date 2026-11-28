@@ -1,0 +1,186 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, sans-serif;
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 0 20px;
+    background: #f5f7fa;
+    color: #2c3e50;
+}
+
+h1, h2 {
+    color: #2c3e50;
+}
+
+nav {
+    margin-bottom: 20px;
+}
+
+nav a{
+    margin-right: 15px;
+    text-decoration: none;
+    color: #2c3e50;
+    font-weight: bold;
+}
+
+nav a:hover{
+    text-decoration: underline;
+}
+
+form{
+    margin-bottom: 15px;
+}
+
+input, select{
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    margin-right: 5px;
+}
+
+button{
+    padding: 8px 15px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover{
+    background: #2980b9;
+}
+
+.warning{
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+.ok{
+    color: #27ae60;
+    font-weight: bold;
+}
+
+.cards{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.card{
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.card .number{
+    font-size: 32px;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.card .label{
+    color: #7f8c8d;
+    margin-top: 5px;
+}
+
+.card.overdue .number{
+    color: #e74c3c;
+}
+
+.box, .chart-box{
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-top: 20px;
+}
+
+table{
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th, td{
+    border: 1px solid #eee;
+    padding: 8px;
+    text-align: left;
+}
+
+th{
+    background: #f4f4f4;
+    font-weight: bold;
+}
+
+tr:hover{
+    background: #fafbfc;
+}
+
+td a {
+    display: inline-block;
+    padding: 8px 15px;
+    background: #95a5a6;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 14px;
+    margin-right: 5px;
+}
+
+td a:hover {
+    background: #7f8c8d;
+}
+
+canvas{
+    max-height: 300px;
+}
+
+/* [CHANGE 1] Destructive action buttons — red */
+button.danger {
+    background: #e74c3c;
+}
+
+button.danger:hover {
+    background: #c0392b;
+}
+
+
+/* [CHANGE] Cancel link — styled like a secondary button */
+a.cancel {
+    display: inline-block;
+    padding: 8px 15px;
+    background: #95a5a6;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 14px;
+    margin-left: 5px;
+}
+
+a.cancel:hover {
+    background: #7f8c8d;
+}
+
+/* [CHANGE] Clear link in search form — styled like a secondary button */
+a.clear {
+    display: inline-block;
+    padding: 8px 15px;
+    background: #95a5a6;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 14px;
+    margin-left: 5px;
+}
+
+a.clear:hover {
+    background: #7f8c8d;
+}

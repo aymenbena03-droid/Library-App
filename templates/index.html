@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>My Library</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body>
+        <h1>My Library</h1>
+        <nav>
+            <a href="/">Books</a>
+            <a href="/members">Members</a>
+            <a href="/loans">Loans</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+        
+        <form method="POST" action="{% if book %}/edit/{{book.id}}{% else %}/{% endif %}">
+            <input name="title" placeholder="Title"
+                   value="{{ (book.title or '') if book else '' }}">
+            <input name="author" placeholder="Author"
+                   value="{{ (book.author or '') if book else '' }}">
+            <input name="year" placeholder="Year"
+                   value="{{ (book.year or '') if book else '' }}">
+
+        {% if book %}
+            <button type="submit">Save Changes</button>
+            <a href="/" class="cancel">Cancel</a>
+        {% else %}
+            <button type="submit">Add Book</button>
+        {% endif %}
+        </form>
+
+
+        <hr>
+
+        <form method="GET" action="/">
+            <input name="q" placeholder="Search by title or author" value="{{query}}">
+            <button type="submit">Search</button>
+
+            {% if query %}
+                <a href="/" class="clear">Clear</a>
+            {% endif %}
+        </form>
+
+
+
+        {% if message %}
+            <p class="{{message_type}}">{{message}}</p>
+        {% endif %}
+
+
+        <h2>
+            {% if query %}
+                Showing {{books|length}} of {{total}} books for ({{query}})
+            {% else %}
+                Books ({{total}})
+            {% endif %}
+        </h2>
+
+        {% if books %}
+            <table>
+                <thead>
+                    <tr><th>#</th><th>Title</th><th>Author</th><th>Year</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for b in books %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{b.title}}</td>
+                            <td>{{b.author}}</td>
+                            <td>{{ b.year or '' }}</td>
+                            <td>
+                                <a href="/edit/{{b.id}}">Edit</a>
+                                <form method="POST" action="/delete/{{b.id}}" style="display:inline">
+                                    <button type="submit" class="danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            {% if query %}
+                <p>No book match "{{query}}". <a href="/">Show all</a></p>
+            {% else %}
+                <p>No books yet. Add one above!</p>
+            {% endif %}
+        {% endif %}
+    </body>
+</html>

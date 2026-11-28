@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Loans</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body>
+        <h1>Loans</h1>
+
+        <nav>
+            <a href="/">Books</a>
+            <a href="/members">Members</a>
+            <a href="/loans">Loans</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+
+        <hr>
+
+        <form method="POST" action="/loans">
+            <select name="book_id" required>
+                <option value="">-- Select a Book --</option>
+
+                <!-- [CHANGE 1] Only show books that are NOT currently on loan.
+                     active_book_ids comes from hello.py → db.get_active_book_ids() -->
+                {% for b in books %}
+                    {% if b.id not in active_book_ids %}
+                        <option value="{{ b.id }}">{{ b.title }}</option>
+                    {% endif %}
+                {% endfor %}
+
+            </select>
+
+            <select name="member_id" required>
+                <option value="">-- Select a Member --</option>
+                {% for m in members %}
+                    <option value="{{ m.id }}">{{ m.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Borrow</button>
+        </form>
+
+        {% if message %}
+            <p class="{{ message_type }}">{{ message }}</p>
+        {% endif %}
+
+        <h2>Loans ({{ loans|length }})</h2>
+
+        {% if loans %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Book</th>
+                        <th>Member</th>
+                        <th>Loan Date</th>
+                        <th>Return Date</th>
+                        <!-- [CHANGE 2] New Status column in the header -->
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in loans %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ l.title }}</td>
+                            <td>{{ l.member_name }}</td>
+                            <td>{{ l.loan_date }}</td>
+                            <td>{{ l.return_date or "Not Returned" }}</td>
+
+                            <!-- [CHANGE 3] Status logic:
+                                 - return_date exists        → "Returned" (green)
+                                 - is_overdue == 1           → "Overdue"  (red)
+                                 - otherwise                 → "Active"
+                                 is_overdue comes from db.get_loans() -->
+                            <td>
+                                {% if l.return_date %}
+                                    <span class="ok">Returned</span>
+                                {% elif l.is_overdue %}
+                                    <span class="warning">Overdue</span>
+                                {% else %}
+                                    Active
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if not l.return_date %}
+                                    <form method="POST" action="/loans/return/{{ l.id }}" style="display:inline">
+                                        <button type="submit">Return</button>
+                                    </form>
+                                {% endif %}
+                                <form method="POST" action="/loans/delete/{{ l.id }}" style="display:inline">
+                                    <button type="submit" class="danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No loans yet. Borrow one above!</p>
+        {% endif %}
+    </body>
+</html>

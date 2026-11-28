@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Dashboard</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body>
+        <nav>
+            <a href="/">Books</a>
+            <a href="/members">Members</a>
+            <a href="/loans">Loans</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+        <h1>📊 Dashboard</h1>
+
+        <div class="cards">
+            <div class="card">
+                <div class="number">{{ stats.books }}</div>
+                <div class="label">📚 Books</div>
+            </div>
+            <div class="card">
+                <div class="number">{{ stats.members }}</div>
+                <div class="label">👥 Members</div>
+            </div>
+            <div class="card">
+                <div class="number">{{ stats.active_loans }}</div>
+                <div class="label">📖 Active Loans</div>
+            </div>
+            <div class="card overdue">
+                <div class="number">{{ stats.overdue_loans }}</div>
+                <div class="label">⚠️ Overdue Loans</div>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <h2>Most Borrowed Books</h2>
+
+            <!-- [CHANGE 1] Fallback when there is no loan data yet -->
+            {% if top_books %}
+                <canvas id="borrowedChart"></canvas>
+            {% else %}
+                <p>No borrowing data yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="box">
+            <h2>Recent Loans</h2>
+            {% if recent %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Loan Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in recent %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ l.title }}</td>
+                            <td>{{ l.member_name }}</td>
+                            <td>{{ l.loan_date }}</td>
+
+                            <!-- [CHANGE 2] Status now has 3 branches,
+                                 same as loans.html -->
+                            <td>
+                                {% if l.return_date %}
+                                    <span class="ok">Returned</span>
+                                {% elif l.is_overdue %}
+                                    <span class="warning">Overdue</span>
+                                {% else %}
+                                    Active
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No Loans Yet.</p>
+            {% endif %}
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            // [CHANGE 3] Only render the chart when there is data
+            {% if top_books %}
+            const ctx = document.getElementById('borrowedChart');
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    // [CHANGE 4] tojson safely escapes titles
+                    //   (old manual string-building broke on quotes/newlines)
+                    labels: {{ top_books | map(attribute='title') | list | tojson }},
+                    datasets: [{
+                        label: 'Times borrowed',
+                        data: {{ top_books | map(attribute='times') | list | tojson }},
+                        backgroundColor: '#3498db',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    // [CHANGE 5] let the canvas fill its container height
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+            {% endif %}
+        </script>
+    </body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Members</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body>
+        <h1>Members</h1>
+        <nav>
+            <a href="/">Books</a>
+            <a href="/members">Members</a>
+            <a href="/loans">Loans</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+
+        <hr>
+
+        <form method="POST" action="{% if member %}/members/edit/{{ member.id }}{% else %}/members{% endif %}">
+            <input name="name" placeholder="Name"
+                   value="{{ (member.name or '') if member else '' }}">
+            <input name="email" placeholder="Email"
+                   value="{{ (member.email or '') if member else '' }}">
+            <input name="phone" placeholder="Phone"
+                   value="{{ (member.phone or '') if member else '' }}">
+
+            {% if member %}
+                <button type="submit"> Save Changes</button>
+                <a href="/members" class="cancel">Cancel</a>
+            {% else %}  
+                <button>Add Member</button>
+            {% endif %}
+        </form>
+
+        {% if message %}
+            <p class="{{ message_type }}">{{ message }}</p>
+        {% endif %}
+
+        <h2>Members ({{ members|length }})</h2>
+
+        {% if members %}
+            <table>
+                <thead>
+                    <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for m in members %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ m.name }}</td>
+                            <td>{{ m.email }}</td>
+                            <td>{{ m.phone or '' }}</td>
+                            <td>
+                                <a href="/members/edit/{{ m.id }}">Edit</a>
+                                <form method="POST" action="/members/delete/{{ m.id }}" style="display:inline">
+                                    <button type="submit" class="danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No members yet. Add one above!</p>
+        {% endif %}
+    </body>
+</html>
